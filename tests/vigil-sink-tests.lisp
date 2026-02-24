@@ -18,17 +18,17 @@
   "A vigil-sink can be created with a vigil store"
   (vigil:with-store ("opsis-vigil-test-create")
     (let ((store (vigil:get-store "opsis-vigil-test-create")))
-      (let ((s (make-instance 'opsis::vigil-sink
+      (let ((s (make-instance 'vigil-sink
                               :name "metrics"
                               :store store)))
         (is (equal "metrics" (sink-name s)))
-        (is (eq store (opsis::sink-store s)))))))
+        (is (eq store (sink-store s)))))))
 
 (test vigil-sink-records-duration
   "vigil-sink extracts :duration-ms from event data and records it"
   (vigil:with-store ("opsis-vigil-test-duration")
     (let* ((store (vigil:get-store "opsis-vigil-test-duration"))
-           (s (make-instance 'opsis::vigil-sink :name "m" :store store)))
+           (s (make-instance 'vigil-sink :name "m" :store store)))
       (sink-handle s (make-condition 'event
                                      :kind :tool-exec-completed
                                      :data '(:duration-ms 42 :tool-name "grep")))
@@ -38,7 +38,7 @@
   "vigil-sink extracts :token-count from event data and records it"
   (vigil:with-store ("opsis-vigil-test-tokens")
     (let* ((store (vigil:get-store "opsis-vigil-test-tokens"))
-           (s (make-instance 'opsis::vigil-sink :name "m" :store store)))
+           (s (make-instance 'vigil-sink :name "m" :store store)))
       (sink-handle s (make-condition 'event
                                      :kind :llm-call-completed
                                      :data '(:token-count 1500 :duration-ms 2000)))
@@ -49,7 +49,7 @@
   "vigil-sink increments error counter for :error level events"
   (vigil:with-store ("opsis-vigil-test-errors")
     (let* ((store (vigil:get-store "opsis-vigil-test-errors"))
-           (s (make-instance 'opsis::vigil-sink :name "m" :store store)))
+           (s (make-instance 'vigil-sink :name "m" :store store)))
       (sink-handle s (make-condition 'event
                                      :kind :request-failed
                                      :level :error
@@ -60,7 +60,7 @@
   "vigil-sink is a no-op when event data has no known metric keys"
   (vigil:with-store ("opsis-vigil-test-noop")
     (let* ((store (vigil:get-store "opsis-vigil-test-noop"))
-           (s (make-instance 'opsis::vigil-sink :name "m" :store store)))
+           (s (make-instance 'vigil-sink :name "m" :store store)))
       (finishes
         (sink-handle s (make-condition 'event
                                        :kind :server-started
@@ -72,7 +72,7 @@
   "vigil-sink handles nil data gracefully"
   (vigil:with-store ("opsis-vigil-test-nil")
     (let* ((store (vigil:get-store "opsis-vigil-test-nil"))
-           (s (make-instance 'opsis::vigil-sink :name "m" :store store)))
+           (s (make-instance 'vigil-sink :name "m" :store store)))
       (finishes
         (sink-handle s (make-condition 'event :kind :something))))))
 
@@ -80,7 +80,7 @@
   "vigil-sink skips data keys with non-numeric values"
   (vigil:with-store ("opsis-vigil-test-nonnumeric")
     (let* ((store (vigil:get-store "opsis-vigil-test-nonnumeric"))
-           (s (make-instance 'opsis::vigil-sink :name "m" :store store)))
+           (s (make-instance 'vigil-sink :name "m" :store store)))
       (finishes
         (sink-handle s (make-condition 'event
                                        :kind :weird

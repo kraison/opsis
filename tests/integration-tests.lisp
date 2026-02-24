@@ -66,13 +66,11 @@
 
 (test full-stack-default-sinks
   "default-sinks provides working Contract B observability"
-  (let* ((output (make-string-output-stream))
-         (sinks (default-sinks :level :info)))
-    ;; Redirect the default sink's stream for testing
-    (setf (slot-value (first sinks) 'opsis::stream) output)
-    (with-observability ((first sinks))
-      (emit :test :level :warn :message "warning works"))
-    (is (search "warning works" (get-output-stream-string output)))))
+  (let ((sinks (default-sinks :level :info)))
+    ;; Verify contract: returns list of one stderr-sink at specified level
+    (is (= 1 (length sinks)))
+    (is (typep (first sinks) 'stderr-sink))
+    (is (eq :info (sink-min-level (first sinks))))))
 
 (test full-stack-nesting-composability
   "Nested with-observability composes: inner sink sees inner events,

@@ -8,7 +8,10 @@
   (:role "Human-readable text sink")
   (:purpose "Format events as timestamped text lines for stderr/journald")
   (:documentation "Writes formatted event lines to a stream (default: *error-output*).
-Calls force-output after each write — critical for MCP servers."))
+Calls force-output after each write — critical for MCP servers.
+NOTE: The stream is captured at instantiation time. Create the sink in the
+dynamic context where *error-output* is bound correctly, or pass :stream
+explicitly. Do not create at top level with defvar."))
 
 (defmethod sink-handle ((sink stderr-sink) event)
   "Format EVENT as a human-readable line and write to sink's stream."

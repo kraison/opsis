@@ -35,7 +35,12 @@ Nests naturally — inner with-observability adds handlers in dynamic scope."
            ((oc:event (lambda (,event-var)
                         (dolist (s ,sinks-var)
                           (when (sink-accepts-p s ,event-var)
-                            (sink-handle s ,event-var))))))
+                            (handler-case (sink-handle s ,event-var)
+                              (error (c)
+                                (ignore-errors
+                                  (format *error-output*
+                                          "~&opsis: sink ~A failed: ~A~%"
+                                          (sink-name s) c)))))))))
          ,@body))))
 
 (defintent with-observability

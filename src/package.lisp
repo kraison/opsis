@@ -15,6 +15,8 @@
    #:stderr-sink
    #:sink-stream
    #:null-sink
+   #:vigil-sink
+   #:sink-store
 
    ;; Macro
    #:with-observability
