@@ -15,11 +15,13 @@ Calls force-output after each write — critical for MCP servers."))
   (let* ((ts (format-timestamp (oc:event-timestamp event)))
          (level (string-upcase (symbol-name (oc:event-level event))))
          (corr (oc:event-correlation event))
+         (source (oc:event-source event))
          (kind (string-downcase (symbol-name (oc:event-kind event))))
          (msg (oc:event-message event))
          (data (oc:event-data event))
          (stream (sink-stream sink)))
-    (format stream "~A [~A]~@[ [~A]~] ~A~@[ — ~A~]~@[ ~A~]~%"
-            ts level corr kind msg
+    ;; Format: TIMESTAMP [LEVEL] [CORR] source/kind — message data
+    (format stream "~A [~A]~@[ [~A]~] ~@[~A/~]~A~@[ — ~A~]~@[ ~A~]~%"
+            ts level corr source kind msg
             (when data (abbreviate-data data)))
     (force-output stream)))
