@@ -44,7 +44,8 @@
                              (:file "suite")
                              (:file "conditions-tests"))))
   :perform (test-op (o c)
-             (symbol-call :fiveam :run! :conditions-tests)))
+             (symbol-call :fiveam :run!
+                          (uiop:find-symbol* :conditions-tests :opsis-tests))))
 
 (defsystem "opsis/tests"
   :description "Tests for opsis"
@@ -56,7 +57,8 @@
                              (:file "sinks-tests")
                              (:file "integration-tests"))))
   :perform (test-op (o c)
-             (symbol-call :fiveam :run! :opsis-tests)))
+             (symbol-call :fiveam :run!
+                          (uiop:find-symbol* :opsis-tests :opsis-tests))))
 
 (defsystem "opsis/vigil-tests"
   :description "Tests for opsis vigil sink"
