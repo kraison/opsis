@@ -6,14 +6,20 @@
 (defvar *correlation-id* nil
   "Current correlation ID, dynamically bound via WITH-CORRELATION.")
 
+(defvar *correlation-random-state* (make-random-state t)
+  "Dedicated random state for correlation ID generation.
+Avoids thread-safety concerns with the global *RANDOM-STATE*.")
+
 (defun generate-correlation-id ()
-  "Generate an 8-character lowercase hex string.
-Uses RANDOM on a 32-bit range — good enough for correlation, not for crypto."
-  (format nil "~(~8,'0x~)" (random #xFFFFFFFF)))
+  "Return a fresh 8-character lowercase hex STRING suitable for correlation tracing.
+Not cryptographically secure."
+  (format nil "~(~8,'0x~)" (random #xFFFFFFFF *correlation-random-state*)))
 
 (defmacro with-correlation ((&optional parent-id) &body body)
-  "Execute BODY with a fresh or inherited correlation ID.
-If PARENT-ID is provided and non-nil, use it. Otherwise generate a new one."
+  "Execute BODY with a correlation ID.
+If PARENT-ID is provided and evaluates to non-NIL, use that value.
+If PARENT-ID is NIL or omitted, generate a fresh ID.
+Note: a PARENT-ID expression that evaluates to NIL will trigger generation."
   `(let ((*correlation-id* (or ,parent-id (generate-correlation-id))))
      ,@body))
 
@@ -46,7 +52,12 @@ If PARENT-ID is provided and non-nil, use it. Otherwise generate a new one."
                 :type (or null string))
    (data        :initarg :data
                 :reader event-data
-                :initform nil))
+                :initform nil
+                :type t))
+  (:report (lambda (c stream)
+             (format stream "~A [~A]~@[ ~A~]~@[ — ~A~]"
+                     (event-kind c) (event-level c)
+                     (event-source c) (event-message c))))
   (:documentation "A single observability event. KIND identifies what happened.
 LEVEL is one of :debug :info :warn :error.
 DATA carries rich CL objects — the sink decides how to render them."))

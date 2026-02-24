@@ -12,7 +12,8 @@
   (:role "Level comparator")
   (:purpose "Enable sink filtering by severity threshold")
   (or (getf *level-values* level)
-      (error "Unknown level: ~a. Must be one of :debug :info :warn :error." level)))
+      (error 'type-error :datum level
+                          :expected-type '(member :debug :info :warn :error))))
 
 ;;; Timestamp formatting
 
