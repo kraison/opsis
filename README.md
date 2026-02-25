@@ -20,6 +20,9 @@ Output:
 2026-02-25T14:30:02 [INFO] [ax7f3b2c] my-tool/tool-exec-completed (:DURATION-MS 42 :RESULT-SIZE 1024)
 ```
 
+*Comes with 2 SKILLS for development or integration. Point your agent to the project and it will figure out how to use it.*
+
+
 ## Why
 
 Most CL observability tools bind the library author to a format, a destination, or a performance cost. Opsis inverts this. Libraries call `emit` — a thin wrapper around `cl:signal` — and pay nothing if no handlers are installed. Applications install sinks that decide how to format, filter, and route events.
@@ -157,4 +160,5 @@ Under active development. API is stabilising. Not yet in Quicklisp.
 
 ## License
 
-MIT. Copyright 2026 Abhijit Rao.
+MIT. Copyright 2026 Abhijit Rao (quasi / quasiLabs).
+
