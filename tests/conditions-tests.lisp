@@ -39,7 +39,7 @@
   "with-correlation binds a fresh correlation ID"
   (with-correlation ()
     (is (stringp *correlation-id*))
-    (is (= 8 (length *correlation-id*)))))
+    (is (= 12 (length *correlation-id*)))))
 
 (test with-correlation-inherits-parent
   "with-correlation can inherit a parent ID"
@@ -84,10 +84,10 @@
 ;;; generate-correlation-id
 
 (test generate-correlation-id-format
-  "generate-correlation-id returns 8-char lowercase hex"
+  "generate-correlation-id returns 12-char lowercase hex"
   (let ((id (generate-correlation-id)))
     (is (stringp id))
-    (is (= 8 (length id)))
+    (is (= 12 (length id)))
     (is (every (lambda (c) (or (digit-char-p c) (find c "abcdef"))) id))))
 
 (test generate-correlation-id-uniqueness

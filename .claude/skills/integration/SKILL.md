@@ -138,6 +138,24 @@ In `.asd`: `:depends-on ("opsis/conditions")`. At lifecycle points:
 :depends-on ("opsis/conditions")  ; CORRECT — zero external deps
 ```
 
+### PITFALL-004: Nested `with-observability` duplicates events
+
+Outer handlers see events from inner scopes. This is inherent to `handler-bind`:
+
+```lisp
+(opsis:with-observability (app-sink)       ; sees ALL events (3 total)
+  (emit :before :level :info)
+  (opsis:with-observability (debug-sink)   ; sees only its own (1 total)
+    (emit :inner :level :info))            ; ← dispatched to BOTH sinks
+  (emit :after :level :info))
+```
+
+If both sinks write to stderr, `:inner` produces two log lines. If both feed vigil, metrics double-count. This is by design — use `sink-accepts-p` with source filtering to scope sinks when duplication is unwanted.
+
+### PITFALL-005: Invalid level keywords
+
+The level set is `:debug`, `:info`, `:warn`, `:error`. Unknown keywords (e.g. `:critical`) pass through `emit` without error but cause a `TYPE-ERROR` when a sink's `sink-accepts-p` calls `level-value`. Validation happens at sink filtering time, not at signal time — this is intentional (libraries signal, applications validate).
+
 ## References
 
 - [Full API reference](references/api.md) — all symbols, level ordering, output format, vigil metric keys

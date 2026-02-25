@@ -11,9 +11,10 @@
 Avoids thread-safety concerns with the global *RANDOM-STATE*.")
 
 (defun generate-correlation-id ()
-  "Return a fresh 8-character lowercase hex STRING suitable for correlation tracing.
+  "Return a fresh 12-character lowercase hex STRING suitable for correlation tracing.
+48 bits of entropy — sufficient for single-process correlation at high throughput.
 Not cryptographically secure."
-  (format nil "~(~8,'0x~)" (random #xFFFFFFFF *correlation-random-state*)))
+  (format nil "~(~12,'0x~)" (random #xFFFFFFFFFFFF *correlation-random-state*)))
 
 (defmacro with-correlation ((&optional parent-id) &body body)
   "Execute BODY with a correlation ID.

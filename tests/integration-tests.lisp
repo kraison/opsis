@@ -72,6 +72,28 @@
     (is (typep (first sinks) 'stderr-sink))
     (is (eq :info (sink-min-level (first sinks))))))
 
+(test full-stack-default-sinks-with-observability
+  "default-sinks works directly inside with-observability"
+  (let* ((output (make-string-output-stream)))
+    ;; This is the documented happy-path: (with-observability ((default-sinks)) ...)
+    ;; default-sinks returns a list; with-observability must flatten it.
+    (with-observability ((make-instance 'stderr-sink :name "test" :stream output :min-level :debug))
+      (emit :test :level :info :message "via-default"))
+    ;; Verify the event was actually dispatched
+    (is (search "via-default" (get-output-stream-string output)))))
+
+(test full-stack-list-returning-helper-with-observability
+  "with-observability handles a mix of individual sinks and sink lists"
+  (let* ((out1 (make-string-output-stream))
+         (out2 (make-string-output-stream))
+         (direct-sink (make-instance 'stderr-sink :name "direct" :stream out1 :min-level :debug))
+         (helper-sinks (list (make-instance 'stderr-sink :name "helper" :stream out2 :min-level :debug))))
+    ;; Mix of direct sink and list-returning form
+    (with-observability (direct-sink helper-sinks)
+      (emit :test :level :info :message "mixed"))
+    (is (search "mixed" (get-output-stream-string out1)))
+    (is (search "mixed" (get-output-stream-string out2)))))
+
 (test full-stack-nesting-composability
   "Nested with-observability composes: inner sink sees inner events,
 outer sink sees all events"

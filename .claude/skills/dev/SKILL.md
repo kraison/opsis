@@ -54,8 +54,8 @@ digraph systems {
 
 ## Invariants
 
-### INV-001: Zero-cost signaling
-`emit` MUST NOT perform I/O, allocation, or computation when no `handler-bind` for `opsis/c:event` is active.
+### INV-001: Near-zero overhead signaling
+`emit` MUST NOT perform I/O when no `handler-bind` for `opsis/c:event` is active. Overhead is one function call + `signal` returning immediately.
 Check: evaluate `(opsis/c:emit :test :level :info)` without `with-observability` → returns `NIL`, no output.
 
 ### INV-002: Sink errors do not propagate
@@ -67,7 +67,10 @@ Consequence: a broken sink cannot crash the application.
 `sink-accepts-p` default: passes if `(>= (level-value event-level) (level-value sink-min-level))`.
 
 ### INV-004: Correlation auto-capture
-`event` condition captures `*correlation-id*` at signal time (in `(signal 'event ...)` call). Later rebinds of `*correlation-id*` do not affect already-signaled events.
+`event` condition captures `*correlation-id*` at signal time (in `(signal 'event ...)` call). Correlation IDs are 12-char lowercase hex (48 bits). Later rebinds of `*correlation-id*` do not affect already-signaled events.
+
+### INV-005: Sink list flattening
+`with-observability` accepts both individual sink objects and lists of sinks. `collect-sinks` flattens one or more levels. Non-sink, non-list values signal an error at macro expansion runtime.
 
 ## Rules
 

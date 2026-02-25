@@ -29,7 +29,7 @@ Most CL observability tools bind the library author to a format, a destination, 
 
 This is the CL condition system used as an observability bus:
 
-- **Zero cost when unused** — unhandled signals are no-ops
+- **Near-zero overhead when unused** — unhandled `signal` returns immediately
 - **No format coupling** — the event carries a keyword kind and a raw data plist; sinks render it
 - **Structural composability** — `with-observability` nests naturally via `handler-bind`
 - **Rich payloads** — `data` carries arbitrary CL objects, not pre-formatted strings
@@ -63,7 +63,7 @@ Depend only on `opsis/conditions` (zero external dependencies):
               :data (list :method method))
 ```
 
-Calls to `emit` are silent no-ops if no application has installed a sink. No performance cost, no I/O.
+Calls to `emit` are silent no-ops if no application has installed a sink. Near-zero overhead (one function call, no I/O).
 
 ### Application: install sinks, own the output
 

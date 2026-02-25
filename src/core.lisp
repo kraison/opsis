@@ -24,13 +24,23 @@ Subclass and implement sink-handle. Default sink-accepts-p filters by min-level.
 
 ;;; with-observability macro
 
+(defun collect-sinks (args)
+  "Flatten a list that may contain sink objects or lists of sink objects.
+Signals an error for non-sink, non-list values."
+  (loop for a in args
+        if (typep a 'sink) collect a
+        else if (listp a) nconc (collect-sinks a)
+        else do (error "~A (~A) is not a sink or list of sinks"
+                       a (type-of a))))
+
 (defmacro with-observability ((&rest sinks) &body body)
   "Execute BODY with observability SINKS installed.
 Each event is dispatched to every sink whose sink-accepts-p returns T.
+Accepts individual sink objects and lists of sinks (e.g. from default-sinks).
 Nests naturally — inner with-observability adds handlers in dynamic scope."
   (let ((sinks-var (gensym "SINKS"))
         (event-var (gensym "EVENT")))
-    `(let ((,sinks-var (list ,@sinks)))
+    `(let ((,sinks-var (collect-sinks (list ,@sinks))))
        (handler-bind
            ((oc:event (lambda (,event-var)
                         (dolist (s ,sinks-var)

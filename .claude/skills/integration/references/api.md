@@ -15,13 +15,13 @@
 | `event-timestamp` | reader | Universal time integer. |
 | `*correlation-id*` | variable | Current correlation ID. Bound by `with-correlation`. |
 | `with-correlation` | macro | `(with-correlation (&optional parent-id) &body)` — binds `*correlation-id*` to parent or fresh ID. |
-| `generate-correlation-id` | function | Returns fresh 8-char lowercase hex string. |
+| `generate-correlation-id` | function | Returns fresh 12-char lowercase hex string (48 bits). |
 
 ## `opsis` package
 
 | Symbol | Type | Description |
 |--------|------|-------------|
-| `with-observability` | macro | `(with-observability (&rest sinks) &body)` — installs sinks via `handler-bind`. Nests. Catches sink errors silently. |
+| `with-observability` | macro | `(with-observability (&rest sinks) &body)` — installs sinks via `handler-bind`. Accepts individual sinks and lists of sinks (flattened by `collect-sinks`). Nests. Catches sink errors. |
 | `default-sinks` | function | `(default-sinks &key (level :warn))` → list of one `stderr-sink` at given level. |
 | `sink` | class | Base. Required slot: `name` (string). Optional: `min-level` (keyword, default `:debug`). |
 | `sink-accepts-p` | generic | `(sink event)` → boolean. Default: pass if `level-value(event) >= level-value(sink.min-level)`. |
