@@ -1,5 +1,14 @@
 # Opsis (ὄψις)
 
+> **This is a fork.** Opsis was written by Abhijit Rao
+> ([quasi](https://github.com/quasi), quasiLabs). The original is
+> [quasi/opsis](https://github.com/quasi/opsis), under the MIT licence
+> its `.asd` declares, which this fork states in [LICENSE](LICENSE).
+> The fork began at `9816971` and changes no code. It exists so that
+> projects that load opsis, such as
+> [cl-mcp](https://github.com/kraison/cl-mcp), can pin a tagged and
+> licensed copy.
+
 Condition-based observability for Common Lisp. Libraries signal structured events. Applications decide what to do with them.
 
 ```lisp
